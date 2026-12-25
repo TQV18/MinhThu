@@ -14,7 +14,7 @@
   }
   addEventListener('resize', size);
   size();
-
+ 
   const box = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
   const dot = (x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 6.3); g.fill(); };
   const oval = (x, y, rx, ry, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 6.3); g.fill(); };
@@ -124,7 +124,8 @@
   function frame(ms) {
     requestAnimationFrame(frame);
     const t = ms / 1000, dt = Math.min(.05, t - last); last = t;
-    const on = typeof stage !== 'undefined' && (stage === 'lock' || stage === 'heart') && !window.matDat; // biến stage của file chính
+    const on = typeof stage !== 'undefined' &&
+    (stage === 'tree' || stage === 'msg' || stage === 'heart'); // biến stage của file chính
     cv.style.opacity = on ? 1 : 0;
     if (!on) return;
     g.clearRect(0, 0, W, H);
