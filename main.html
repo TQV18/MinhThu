@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MThu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Itim&display=swap" rel="stylesheet">
+<style>
+:root{--night:#091433;--night2:#050c22;--gold:#f3d36b;--mint:#8fe3b4;--snow:#f4f8ff;--ice:#c7d8f2;--ink:#1d3a6b}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,var(--night) 0%,var(--night2) 100%);font-family:"Itim","Segoe UI",system-ui,sans-serif;color:#fff}
+canvas{position:fixed;inset:0;z-index:1;width:100%;height:100%}
+.ground{position:fixed;left:0;right:0;bottom:0;height:17vh;z-index:3;pointer-events:none}
+.ground svg{width:100%;height:100%;display:block}
+.hint{position:fixed;left:0;right:0;bottom:3.2vh;text-align:center;z-index:4;color:var(--ink);font-size:1.05rem;opacity:0;transition:opacity .8s;pointer-events:none}
+.hint.on{opacity:1}
+.layer{position:fixed;inset:0;z-index:5;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .7s}
+.layer.on{opacity:1}
+.layer.on .panel,.layer.on button{pointer-events:auto}
+
+/* khoá */
+.panel{width:min(300px,88vw);padding:34px 26px 30px;border-radius:26px;background:rgba(28,40,72,.72);backdrop-filter:blur(8px);box-shadow:0 24px 50px rgba(0,0,0,.45);text-align:center}
+h1{font-weight:400;font-size:1.9rem;background:linear-gradient(90deg,var(--gold),var(--mint));-webkit-background-clip:text;background-clip:text;color:transparent}
+.dots{display:flex;justify-content:center;gap:14px;margin:22px 0 24px}
+.dots i{width:18px;height:18px;border-radius:50%;background:#5c6a8c;border:2px solid #8d99b8;transition:.2s}
+.dots i.f{background:var(--gold);border-color:var(--gold);box-shadow:0 0 10px var(--gold)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.pad button{height:52px;border:0;border-radius:14px;background:rgba(255,255,255,.12);color:#fff;font:inherit;font-size:1.25rem;cursor:pointer;transition:background .15s,transform .1s}
+.pad button:hover{background:rgba(255,255,255,.22)}
+.pad button:active{transform:scale(.94)}
+.pad .x{color:#ff5a4d}
+.shake{animation:sh .4s}
+@keyframes sh{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+
+/* thư */
+.letter{width:min(500px,90vw);padding:28px 32px 30px;border-radius:26px;background:rgba(8,40,30,.88);border:1px solid rgba(243,211,107,.35);box-shadow:0 0 40px rgba(143,227,180,.15);text-align:center}
+.letter h2{font-weight:400;font-size:1.8rem;color:var(--gold);margin-bottom:14px}
+.letter p{font-size:1.1rem;line-height:1.7;text-align:left;margin-bottom:22px}
+.btn{border:0;padding:10px 34px;border-radius:30px;font:inherit;font-size:1.05rem;color:#fff;cursor:pointer;background:linear-gradient(90deg,#4fb98a,#8fe3b4);box-shadow:0 6px 18px rgba(79,185,138,.4)}
+
+/* tim ảnh */
+#heart{position:fixed;z-index:5;pointer-events:none}
+#heart .t{position:absolute;border-radius:10px;overflow:hidden;opacity:0;transform:scale(.2) translateY(40px);transition:opacity .6s,transform .7s cubic-bezier(.2,.9,.3,1.2);cursor:pointer;pointer-events:auto;background:linear-gradient(135deg,#f6b9c8,#fbd9c3);display:grid;place-items:center;font-size:1.2rem}
+#heart.on .t{opacity:1;transform:none}
+#heart .t img{width:100%;height:100%;object-fit:cover;display:block}
+#heart .t:hover{z-index:2;transform:scale(1.12)}
+#heart .big{border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.5);border:3px solid #fff;z-index:1;font-size:3rem}
+#heart .big:hover{transform:none}
+
+/* phóng to ảnh */
+#lb{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:rgba(3,8,24,.86);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .35s;cursor:zoom-out}
+#lb.on{opacity:1;pointer-events:auto}
+#lb .box{width:min(86vw,86vh);height:min(86vw,86vh);border-radius:16px;overflow:hidden;background:linear-gradient(135deg,#f6b9c8,#fbd9c3);display:grid;place-items:center;font-size:5rem;box-shadow:0 20px 60px rgba(0,0,0,.6);transform:scale(.4);transition:transform .45s cubic-bezier(.2,.9,.3,1.15)}
+#lb.on .box{transform:none}
+#lb img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* nhạc */
+#mus{position:fixed;left:14px;bottom:14px;z-index:6;display:none;align-items:center;gap:8px;padding:10px 18px;border:0;border-radius:30px;background:rgba(255,255,255,.55);color:#fff;font:inherit;font-size:.95rem;cursor:pointer;backdrop-filter:blur(6px);text-shadow:0 1px 3px rgba(0,0,0,.4)}
+#mus.on{display:flex}
+#mus .h{color:#ff6f91}
+#mus.play .h{animation:bt 1s infinite}
+@keyframes bt{50%{transform:scale(1.35)}}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.shake,#mus.play .h{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="ground"><svg viewBox="0 0 1440 140" preserveAspectRatio="none"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#c3d5f0"/></linearGradient></defs><path d="M0 40 C120 20 220 55 360 38 S600 18 740 40 S1000 58 1140 34 S1360 22 1440 36 L1440 140 L0 140Z" fill="url(#sg)"/></svg></div>
+<div class="hint" id="hint">Chạm vào cây thông nhé 🎄</div>
+
+<div class="layer on" id="lock">
+  <div class="panel" id="lockPanel">
+    <h1>Nhập pass nha</h1>
+    <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
+    <div class="pad" id="pad"></div>
+  </div>
+</div>
+
+<div class="layer" id="msg">
+  <div class="letter panel">
+    <h2 id="mTitle"></h2>
+    <p id="mText"></p>
+    <button class="btn" id="mClose">Đóng</button>
+  </div>
+</div>
+
+<div id="heart"></div>
+<div id="lb" role="dialog" aria-label="Xem ảnh"><div class="box" id="lbBox"></div></div>
+<button id="mus"><span class="h">♥</span><span id="musT">Play Music</span></button>
+
+<script>
+/* ============ SỬA Ở ĐÂY ============ */
+const CONFIG = {
+  password: "1412",                       // 4 số
+  title: "Chào Công Chúa",
+    message: "Giáng sinh năm nay, điều anh vui nhất là có em ở bên. Mong em luôn bình an, còn anh sẽ cố gắng để em được vui mỗi ngày.",
+  photos: [                               // ảnh để trong thư mục photos/ cạnh file này
+      "1.jpg",
+      "2.jpg",
+      "3.jpg",
+      "4.jpg",
+      "5.jpg",
+      "6.jpg",
+      "7.jpg",
+      "8.jpg",
+      "9.jpg",
+      "10.jpg",
+      "11.jpg",
+      "12.jpg",
+      "13.jpg",
+      "15.jpg",
+      "16.jpg",
+      "17.jpg",
+      "18.jpg",
+      "19.jpg",
+      "20.jpg",
+      "21.jpg",
+      "22.jpg",
+      "23.jpg",
+      "24.jpg",
+      "25.jpg",
+      "26.jpg",
+      "27.jpg",
+      "28.jpg",
+      "29.jpg",
+      "30.jpg",
+  ],
+  music: "noel.mp3"                               // vd: "music.mp3" (để trống = ẩn nút nhạc)
+};
+/* =================================== */
+
+/* =================================== */
+
+const anhSan = CONFIG.photos.map(src => {
+  const im = new Image();
+  im.src = src;
+  im.decode().catch(() => {});
+  return im;
+});
+
+const $ = s => document.querySelector(s);
+const cv = $('#cv'), g = cv.getContext('2d');
+let swirlAcc = 0, lastT = 0, W, H, stage = 'lock', formStart = 0, starA = 0, treeA = 0, butA = 0, geo = {};
+const rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);
+const ease = t => 1 - Math.pow(1 - Math.max(0, Math.min(t, 1)), 3);
+
+function size() {
+  const D = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  cv.width = W * D; cv.height = H * D;
+  g.setTransform(D, 0, 0, D, 0, 0);
+  const th = Math.min(H * 0.6, W * 0.95);
+  geo = { cx: W / 2, base: H * 0.8, th, bw: th * 0.55 };
+  if (stage === 'heart') layoutHeart();
+}
+
+/* ---- hạt: tuyết, sao, cây ---- */
+const flakes = Array.from({ length: 130 }, () => ({ x: rnd(), y: rnd(), r: rnd(1, 3), v: rnd(.03, .09), ph: rnd(6.3) }));
+const stars = Array.from({ length: 230 }, () => ({ x: rnd(), y: rnd(.9), r: rnd(.6, 2.4), ph: rnd(6.3), h: [0, 150, 320, 45, 200][Math.floor(rnd(5))], s: rnd(.4, 1.6) }));
+const lights = [330, 45, 200, 0, 280];
+const tree = [];
+function addT(x, y, z, o) { // x,z,y theo đơn vị chiều cao cây (y: 0 đáy -> 1 đỉnh)
+  tree.push(Object.assign({ r: Math.hypot(x, z), a: Math.atan2(z, x), y, rs: rnd(.25, 1), ys: rnd(.05, .95), off: rnd(6.3), sp: rnd(1.6, 3.2), s: rnd(.8, 1.9), ph: rnd(6.3) }, o));
+}
+const TR = v => .275 * (1 - v) * (.72 + .28 * ((v * 4) % 1)); // bán kính cây theo độ cao
+for (let i = 0; i < 2600; i++) { // thân cây
+  const v = Math.pow(rnd(), .9), a = rnd(6.3), rr = TR(v) * (.55 + .45 * Math.sqrt(rnd()));
+  const lit = rnd() < .13;
+  addT(Math.cos(a) * rr, v, Math.sin(a) * rr, { h: lit ? lights[Math.floor(rnd(5))] : rnd(145, 175), l: lit ? 72 : rnd(45, 65), s: rnd(.9, 2) });
+}
+for (let k = 0; k < 2; k++) for (let i = 0; i < 190; i++) { // dây đèn xoắn quanh cây
+  const v = i / 190 * .95, a = v * 15 + k * Math.PI, rr = .275 * (1 - v) * 1.03;
+  addT(Math.cos(a) * rr, v, Math.sin(a) * rr, { h: 46, l: 72, s: rnd(1.2, 2.2) });
+}
+for (let i = 0; i < 120; i++) { // ngôi sao
+  const a = rnd(6.3), r = Math.sqrt(rnd()) * (.45 + .55 * Math.pow(Math.abs(Math.cos(2.5 * (a - 1.57))), 1.5));
+  addT(Math.cos(a) * r * .07, 1.04 + Math.sin(a) * r * .07, rnd(-.02, .02), { h: 48, l: 68, s: rnd(1, 2.1) });
+}
+[[-.2, .08, .1, 0], [.12, .12, .09, 200], [.02, -.2, .11, 330]].forEach(([cx, cz, w, h]) => { // quà
+  for (let i = 0; i < 90; i++) addT(cx + rnd(-w, w), rnd(0, .07), cz + rnd(-w, w), { h: (h + rnd(-25, 45) + 360) % 360, l: 62, s: rnd(1, 1.9) });
+});
+
+/* ---- bướm ---- */
+const wing = [];
+for (let i = 0; i < 46; i++) {
+  const a = rnd(6.3), up = i % 2;
+  const c = up ? [.55, -.45, .55, .5] : [.4, .42, .38, .34];
+  const k = i < 30 ? 1 : Math.sqrt(rnd());
+  wing.push([c[0] + Math.cos(a) * c[2] * k, c[1] + Math.sin(a) * c[3] * k]);
+}
+const flies = Array.from({ length: 5 }, (_, i) => ({ a: rnd(6.3), sp: rnd(.25, .5), rx: rnd(.35, .6), ry: rnd(.1, .3), cy: rnd(.35, .6), sz: rnd(20, 30), h: [200, 280, 45, 320, 190][i], ph: rnd(6.3) }));
+
+function frame(ms) {
+  const t = ms / 1000;
+  g.clearRect(0, 0, W, H);
+  starA += ((stage === 'lock' ? 0 : stage === 'heart' ? .45 : 1) - starA) * .03;
+  treeA += ((stage === 'tree' || stage === 'msg' ? 1 : 0) - treeA) * .05;
+  butA += ((stage === 'tree' || stage === 'msg' || stage === 'heart' ? 1 : 0) - butA) * .03;
+  g.globalCompositeOperation = 'lighter';
+  if (starA > .01) for (const s of stars) {
+    const a = (.35 + .65 * Math.abs(Math.sin(t * s.s + s.ph))) * starA;
+    g.fillStyle = `hsla(${s.h},80%,80%,${a})`;
+    g.beginPath(); g.arc(s.x * W, s.y * H, s.r, 0, 6.3); g.fill();
+  }
+  if (treeA > .01) {
+    const el = performance.now() - formStart, k = ease((el - 1800) / 3400);
+    swirlAcc += (1 - k) * Math.min(.1, t - lastT) * 3.2; lastT = t;
+    const d = geo.th * 1.6, cT = Math.cos(.16), sT = Math.sin(.16), cyy = geo.base - geo.th / 2;
+    for (const p of tree) {
+      const r = (p.rs + (p.r - p.rs) * k) * geo.th;
+      const yy = (p.ys + (p.y - p.ys) * k - .5) * geo.th;
+      const an = p.a + t * .45 + swirlAcc; // luôn xoay một chiều, chậm dần khi tụ lại
+      const x = r * Math.cos(an), z = r * Math.sin(an);
+      const y2 = yy * cT - z * sT, z2 = yy * sT + z * cT;
+      const sc = d / (d + z2);
+      const depth = Math.min(1, Math.max(.25, .35 + (sc - .8) * 1.6));
+      g.fillStyle = `hsla(${p.h},85%,${p.l}%,${(.4 + .6 * Math.abs(Math.sin(t * 2 + p.ph))) * treeA * depth})`;
+      g.beginPath(); g.arc(geo.cx + x * sc, cyy - y2 * sc, Math.max(.3, p.s * sc), 0, 6.3); g.fill();
+    }
+  }
+  if (butA > .01) for (const f of flies) {
+    const cx = W / 2 + Math.sin(t * f.sp + f.a) * f.rx * Math.min(W, H * 1.1) * .5;
+    const cy = H * f.cy + Math.cos(t * f.sp * 1.3 + f.a) * f.ry * H * .5;
+    const flap = .25 + .75 * Math.abs(Math.cos(t * 7 + f.ph));
+    g.fillStyle = `hsla(${f.h},90%,80%,${.9 * butA})`;
+    for (const side of [1, -1]) for (const [wx, wy] of wing) {
+      g.beginPath(); g.arc(cx + side * wx * flap * f.sz, cy + wy * f.sz, 1.1, 0, 6.3); g.fill();
+    }
+  }
+  g.globalCompositeOperation = 'source-over';
+  g.fillStyle = '#fff';
+  for (const f of flakes) {
+    f.y += f.v / 60; if (f.y > 1) { f.y = -.02; f.x = rnd(); }
+    g.globalAlpha = .5 + .5 * Math.sin(t + f.ph) * .5 + .25;
+    g.beginPath(); g.arc((f.x + Math.sin(t * .4 + f.ph) * .01) * W, f.y * H, f.r, 0, 6.3); g.fill();
+  }
+  g.globalAlpha = 1;
+  requestAnimationFrame(frame);
+}
+
+/* ---- bàn phím mật khẩu ---- */
+let typed = '';
+const pad = $('#pad'), dots = [...document.querySelectorAll('#dots i')];
+['1','2','3','4','5','6','7','8','9','','0','✕'].forEach(k => {
+  if (!k) { pad.appendChild(document.createElement('span')); return; }
+  const b = document.createElement('button');
+  b.textContent = k; b.type = 'button';
+  if (k === '✕') { b.className = 'x'; b.setAttribute('aria-label', 'Xoá'); }
+  b.onclick = () => press(k);
+  pad.appendChild(b);
+});
+
+function press(k) {
+  if (stage !== 'lock') return;
+  if (k === '✕') typed = '';
+  else if (typed.length < 4) typed += k;
+  dots.forEach((d, i) => d.classList.toggle('f', i < typed.length));
+  if (typed.length === 4) {
+    if (typed === CONFIG.password) setTimeout(unlock, 250);
+    else {
+      const p = $('#lockPanel'); p.classList.add('shake');
+      setTimeout(() => { p.classList.remove('shake'); typed = ''; dots.forEach(d => d.classList.remove('f')); }, 450);
+    }
+  }
+}
+
+addEventListener('keydown', e => {
+  if (/^[0-9]$/.test(e.key)) press(e.key);
+  else if (e.key === 'Backspace' || e.key === 'Escape') press('✕');
+});
+
+/* ---- luồng ---- */
+function unlock() {
+  stage = 'tree'; formStart = performance.now(); swirlAcc = 0;
+  $('#lock').classList.remove('on');
+  setTimeout(() => { if (stage === 'tree') $('#hint').classList.add('on'); }, 5600);
+  if (audio) audio.play().then(() => musUI(true)).catch(() => {});
+}
+
+cv.addEventListener('pointerdown', e => {
+  if (stage !== 'tree') return;
+  const inTree = Math.abs(e.clientX - geo.cx) < geo.bw / 2 + 20 && e.clientY > geo.base - geo.th - 30 && e.clientY < geo.base + 20;
+  if (inTree) { stage = 'msg'; $('#hint').classList.remove('on'); $('#msg').classList.add('on'); }
+});
+
+cv.addEventListener('pointermove', e => {
+  cv.style.cursor = stage === 'tree' && Math.abs(e.clientX - geo.cx) < geo.bw / 2 && e.clientY > geo.base - geo.th && e.clientY < geo.base ? 'pointer' : 'default';
+});
+
+$('#mTitle').textContent = CONFIG.title;
+$('#mText').textContent = CONFIG.message;
+$('#mClose').onclick = () => { $('#msg').classList.remove('on'); stage = 'heart'; buildHeart(); };
+
+/* ---- trái tim ảnh ---- */
+const C = 13, R = 12, BI = 6, BJ = 4;
+let cells = [], heartEl = $('#heart'), bigEl;
+function inHeart(i, j) {
+  const x = (i - (C - 1) / 2) / (C / 2) * 1.25, y = ((R - 1) / 2 - j) / (R / 2) * 1.3 + .1;
+  return Math.pow(x * x + y * y - 1, 3) - x * x * Math.pow(y, 3) <= 0;
+}
+
+function fill(el, src) {
+  el.textContent = '';
+  if (!src) { el.textContent = '💗'; return; }
+  const im = new Image(); im.src = src; im.alt = '';
+  im.onerror = () => { el.textContent = '💗'; };
+  el.appendChild(im);
+}
+
+function buildHeart() {
+  const P = CONFIG.photos; let n = 0;
+  for (let j = 0; j < R; j++) for (let i = 0; i < C; i++) {
+    if (!inHeart(i, j) || (Math.abs(i - BI) <= 1 && Math.abs(j - BJ) <= 1)) continue;
+    const el = document.createElement('div'); el.className = 't';
+    const src = P.length ? P[n % P.length] : '';
+    fill(el, src); el.dataset.src = src;
+    el.style.transitionDelay = (n * 30) + 'ms';
+    el.onclick = () => openLb(el.dataset.src);
+    cells.push({ el, i, j }); heartEl.appendChild(el); n++;
+  }
+  bigEl = document.createElement('div'); bigEl.className = 't big';
+  fill(bigEl, P[0] || ''); bigEl.dataset.src = P[0] || ''; bigEl.onclick = () => openLb(bigEl.dataset.src); bigEl.style.transitionDelay = '900ms';
+  heartEl.appendChild(bigEl);
+  layoutHeart();
+  requestAnimationFrame(() => requestAnimationFrame(() => heartEl.classList.add('on')));
+}
+
+function layoutHeart() {
+  const s = Math.min(W / (C + 1), H * .8 / R);
+  heartEl.style.width = C * s + 'px'; heartEl.style.height = R * s + 'px';
+  heartEl.style.left = (W - C * s) / 2 + 'px'; heartEl.style.top = H * .06 + 'px';
+  cells.forEach(({ el, i, j }) => Object.assign(el.style, { left: i * s + 2 + 'px', top: j * s + 2 + 'px', width: s - 4 + 'px', height: s - 4 + 'px' }));
+  Object.assign(bigEl.style, { left: (BI - 1) * s + 2 + 'px', top: (BJ - 1) * s + 2 + 'px', width: 3 * s - 4 + 'px', height: 3 * s - 4 + 'px' });
+}
+
+/* ---- phóng to ảnh ---- */
+const lb = $('#lb');
+function openLb(src) { fill($('#lbBox'), src); lb.classList.add('on'); }
+lb.onclick = () => lb.classList.remove('on');
+addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('on'); });
+
+/* ---- nhạc ---- */
+let audio = null;
+function musUI(on) { $('#mus').classList.toggle('play', on); $('#musT').textContent = on ? 'Pause' : 'Play Music'; }
+if (CONFIG.music) {
+  audio = new Audio(CONFIG.music); audio.loop = true;
+  $('#mus').classList.add('on');
+  $('#mus').onclick = () => audio.paused ? audio.play().then(() => musUI(true)) : (audio.pause(), musUI(false));
+}
+
+addEventListener('resize', size);
+size();
+requestAnimationFrame(frame);
+</script>
+<script src="hieu_ung.js"></script> 
+<script src="lang_noel.js"></script>
+<script src="mat_dat.js"></script>
+</body>
+</html>
