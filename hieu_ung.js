@@ -14,7 +14,7 @@
     cv.width = W * D; cv.height = H * D;
     g.setTransform(D, 0, 0, D, 0, 0);
   }
-  addEventListener('resize', size);
+  addEventListener('resize', size); 
   size();
 
   const R = Math.random;
