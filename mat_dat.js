@@ -3,7 +3,7 @@
 (() => {
   const MAC_DINH = 1, HIEN_NUT = false;
   const cv = document.createElement('canvas');
-  cv.style.cssText = 'z-index:4;pointer-events:none';
+  cv.style.cssText = 'z-index:3;pointer-events:none';
   document.body.appendChild(cv);
   const g = cv.getContext('2d'), R = Math.random;
   let W, H;
@@ -116,28 +116,38 @@
     });
   }
 
-  const scenes = [null, ho, pho, tau, dom, may], ten = ['Làng', 'Hồ băng', 'Thị trấn', 'Tàu', 'Đom đóm', 'Mây'];
-  let mode, bar = document.createElement('div');
-  bar.style.cssText = 'position:fixed;top:8px;left:0;right:0;z-index:7;display:flex;flex-wrap:wrap;justify-content:center;gap:6px';
-  function chon(n) {
-    mode = n; window.matDat = n;
-    document.querySelector('.ground').style.display = n ? 'none' : '';
-    [...bar.children].forEach((b, i) => b.style.background = i === n ? '#3f9b5f' : 'rgba(255,255,255,.18)');
-  }
-  ten.forEach((name, i) => {
-    const b = document.createElement('button');
-    b.textContent = name; b.type = 'button';
-    b.style.cssText = 'border:0;border-radius:20px;padding:6px 12px;color:#fff;font:inherit;cursor:pointer';
-    b.onclick = () => chon(i); bar.appendChild(b);
-  });
-  if (HIEN_NUT) document.body.appendChild(bar);
-  chon(MAC_DINH);
+  const scenes = [null, ho, pho, tau, dom, may];
 
-  let last = 0;
-  requestAnimationFrame(function frame(ms) {
+window.matDat = 1;
+
+// Tự động chọn mặt đất theo từng trang
+let last = 0;
+
+requestAnimationFrame(function frame(ms) {
     requestAnimationFrame(frame);
-    const t = ms / 1000, dt = Math.min(.05, t - last); last = t;
+
+    const t = ms / 1000;
+    const dt = Math.min(.05, t - last);
+    last = t;
+
     g.clearRect(0, 0, W, H);
-    if (scenes[mode]) scenes[mode](t, dt);
-  });
+
+    // Trang nhập mật khẩu: hồ nước
+    if (typeof stage !== 'undefined' && stage === 'lock') {
+        window.matDat = 1;
+
+        const ground = document.querySelector('.ground');
+        if (ground) ground.style.display = 'none';
+
+        ho(t, dt);
+    }
+
+    // Các trang còn lại: ngôi làng
+    else {
+        window.matDat = 0;
+
+        const ground = document.querySelector('.ground');
+        if (ground) ground.style.display = '';
+    }
+});
 })();
